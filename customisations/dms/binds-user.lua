@@ -2,3 +2,4 @@
 
 hl.unbind("SUPER + space")
 hl.bind("SUPER + space", hl.dsp.exec_cmd("dms ipc call spotlight-bar open"), { description = "Spotlight Bar: Open" })
+hl.bind("Print", hl.dsp.exec_cmd("dms screenshot"))
