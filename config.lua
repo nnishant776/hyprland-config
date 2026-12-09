@@ -392,6 +392,7 @@ M.ui = {
                 startCmd = { "dms", "run" },
                 terminalThemes = {
                     alacritty = "~/.config/alacritty/dank-theme.toml",
+                    kitty = { "~/.config/kitty/dank-theme.conf", "~/.config/kitty/dank-tabs.conf" },
                 },
             },
         },
@@ -423,6 +424,23 @@ M.ui = {
                     solarized  = { dark = "solarized_dark", light = "solarized_light" },
                     tokyonight = { dark = "tokyo_night", light = "tokyo_night_light" },
                     one        = { dark = "one_dark", light = "one_light" },
+                },
+            },
+            kitty = {
+                file = "~/.config/kitty/theme.conf",
+                import = function(themes)
+                    return "include " .. table.concat(themes, "\ninclude ") .. "\n"
+                end,
+                reload = "pkill -USR1 -x 'kitty|\\.kitty-wrapped'", -- kitty rereads its config on SIGUSR1
+                theme = "~/.local/share/kitty/themes/%s.conf", -- nixpkgs kitty-themes, via Home Manager
+                palettes = {
+                    catppuccin = { dark = "Catppuccin-Mocha", light = "Catppuccin-Latte" },
+                    nord       = { dark = "Nord" }, -- no light Nord in kitty-themes
+                    everforest = { dark = "everforest_dark_medium", light = "everforest_light_medium" },
+                    gruvbox    = { dark = "gruvbox-dark", light = "gruvbox-light" },
+                    solarized  = { dark = "Solarized_Dark", light = "Solarized_Light" },
+                    tokyonight = { dark = "tokyo_night_night", light = "tokyo_night_day" },
+                    one        = { dark = "OneDark", light = "AtomOneLight" },
                 },
             },
         },
