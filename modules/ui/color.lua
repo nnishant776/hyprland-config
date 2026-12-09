@@ -243,17 +243,19 @@ local function update_cursor_theme(scheme_name)
     hl.exec_cmd("hyprctl setcursor " .. shell_quote(new_theme) .. " " .. (os.getenv("XCURSOR_SIZE") or "24"))
 end
 
-local function apply_colors(palette_name, scheme_name, custom_config)
+local function resolve_colors(palette_name, scheme_name, custom_config)
     local palette = palettes[palette_name]
     if palette_name == "custom" and custom_config then
         palette = custom_config
     elseif not palette then
         palette = palettes["catppuccin"]
     end
+    return palette[scheme_name] or palette["dark"]
+end
 
-    local colors = palette[scheme_name] or palette["dark"]
-
-    local config = {
+-- The only place palette entries map to Hyprland options
+local function border_config(colors)
+    return {
         general = {
             col = {
                 active_border = colors.active_border,
@@ -282,8 +284,15 @@ local function apply_colors(palette_name, scheme_name, custom_config)
             }
         }
     }
+end
 
-    hl.config(config)
+-- Border colors from the palette
+local function apply_borders(palette_name, scheme_name, custom_config)
+    hl.config(border_config(resolve_colors(palette_name, scheme_name, custom_config)))
+end
+
+local function apply_colors(palette_name, scheme_name, custom_config)
+    apply_borders(palette_name, scheme_name, custom_config)
 
     update_cursor_theme(scheme_name)
 
@@ -332,58 +341,13 @@ function M.setup(o)
     local opts = o or {}
     local color_opts = opts.ui and opts.ui.color or {}
     local scheme_mode = color_opts.scheme or "auto"
-    local palette_name = color_opts.palette or "catppuccin"
-    local custom_config = color_opts.custom
 
     auto_scheme = scheme_mode == "auto"
-    current_palette_name = palette_name
-    current_custom_config = custom_config
+    current_palette_name = color_opts.palette or "catppuccin"
+    current_custom_config = color_opts.custom
+    current_scheme = auto_scheme and get_system_scheme() or scheme_mode
 
-    -- Resolve initial scheme
-    local active_scheme = "dark"
-    if auto_scheme then
-        active_scheme = get_system_scheme()
-    else
-        active_scheme = scheme_mode
-    end
-
-    current_scheme = active_scheme
-
-    -- Inject colors directly into the configuration options object.
-    -- This ensures other UI modules receive these values when setup() runs.
-    local palette = palettes[palette_name]
-    if palette_name == "custom" and custom_config then
-        palette = custom_config
-    elseif not palette then
-        palette = palettes["catppuccin"]
-    end
-    local colors = palette[active_scheme] or palette["dark"]
-
-    if opts.ui and opts.ui.window and opts.ui.window.border then
-        opts.ui.window.border.color = {
-            active_border = colors.active_border,
-            inactive_border = colors.inactive_border,
-        }
-    end
-
-    if opts.ui and opts.ui.window and opts.ui.window.group then
-        opts.ui.window.group.col = {
-            border_active = colors.group_border_active,
-            border_inactive = colors.group_border_inactive,
-            border_locked_active = colors.group_border_active,
-            border_locked_inactive = colors.group_border_inactive,
-        }
-        opts.ui.window.group.groupbar.col = {
-            active = colors.groupbar_active,
-            inactive = colors.groupbar_inactive,
-            locked_active = colors.groupbar_active,
-            locked_inactive = colors.groupbar_inactive,
-        }
-    end
-
-    if opts.ui and opts.ui.decoration and opts.ui.decoration.shadow then
-        opts.ui.decoration.shadow.color = colors.shadow
-    end
+    apply_borders(current_palette_name, current_scheme, current_custom_config)
 
     -- If auto, follow dconf changes for the rest of the session. hyprland.start fires once,
     -- so config reloads don't spawn extra watchers.

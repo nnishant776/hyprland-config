@@ -437,7 +437,6 @@ M.ui = {
             gaps_in = 0,
             gaps_out = 0,
             border_size = 1;
-            color = {},
             resize_on_border = true,
             extend_border_grab_area = 20,
         },
@@ -453,21 +452,11 @@ M.ui = {
             respect_gaps = true,
         },
         group = {
-            col = {
-                border_active = 0x33ccffff,
-                border_inactive = 0x595959ff,
-            },
             groupbar = {
                 enabled = true,
                 height = 20,
                 font_size = 14,
                 render_titles = true,
-                col = {
-                    active = 0x33ccffff,
-                    inactive = 0x595959ff,
-                    locked_active = 0x33ccffff,
-                    locked_inactive = 0x595960ff,
-                },
             },
         },
         rules = {
@@ -548,7 +537,6 @@ M.ui = {
             enabled      = false,
             range        = 4,
             render_power = 3,
-            color        = 0xee1a1a1a,
         },
 
         blur = {
