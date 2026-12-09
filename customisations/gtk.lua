@@ -85,17 +85,20 @@ local function read_file(path)
     return content
 end
 
---- Skips identical writes, so file watchers in the shells don't reload for nothing
+--- Skips identical writes, so file watchers in the shells don't reload for nothing. Returns
+--- whether it wrote the file.
 function M.write_if_changed(path, content)
     if read_file(path) == content then
-        return
+        return false
     end
     os.execute("mkdir -p " .. shell_quote(path:match("^(.*)/[^/]*$")))
     local f = io.open(path, "w")
     if f then
         f:write(content)
         f:close()
+        return true
     end
+    return false
 end
 
 ---@return string|nil path <toolkit>/gtk.css of an installed theme. System copies come first, since

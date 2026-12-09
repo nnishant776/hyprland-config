@@ -1,7 +1,8 @@
--- Terminal themes. Each terminal in ui.color.terminals imports one file that this module writes:
--- it points at the running shell's theme for that terminal (terminalThemes in the shell's
--- ui.customShells.variantRegistry entry), or, when the shell has none, at the palette's theme
--- for the current scheme, repointed on every scheme change.
+-- Terminal themes. Each terminal in ui.color.terminals includes one file that this module writes:
+-- it points at the running shell's theme files for that terminal (terminalThemes in the shell's
+-- ui.customShells.variantRegistry entry), or, when the shell has none, at the palette's theme for
+-- the current scheme, repointed on every scheme change. With neither, the file is left empty and
+-- the terminal keeps its default colors.
 
 local M = {}
 
@@ -17,9 +18,23 @@ local function exists(path)
     return f ~= nil
 end
 
---- Points the terminal's imported file at a theme
-local function point(terminal, theme)
-    require('customisations.gtk').write_if_changed(expand(terminal.file), terminal.import:format(theme))
+--- The theme files given as a path or a list of paths, keeping those that exist
+local function existing(paths)
+    local found = {}
+    for _, path in ipairs(type(paths) == "table" and paths or { paths }) do
+        if exists(path) then
+            table.insert(found, path)
+        end
+    end
+    return found
+end
+
+--- Points the terminal's file at the theme files, and reloads the terminal if that changed it
+local function point(terminal, themes)
+    local content = #themes > 0 and terminal.import(themes) or ""
+    if require('customisations.gtk').write_if_changed(expand(terminal.file), content) and terminal.reload then
+        hl.exec_cmd(terminal.reload)
+    end
 end
 
 function M.setup(opts)
@@ -28,17 +43,16 @@ function M.setup(opts)
     local palette_name = opts.ui.color.palette
 
     for name, terminal in pairs(opts.ui.color.terminals or {}) do
-        local shell_theme = (shell.terminalThemes or {})[name]
-        if shell_theme and exists(shell_theme) then
-            -- The shell rewrites its theme on each scheme change
-            point(terminal, shell_theme)
+        local shell_themes = existing((shell.terminalThemes or {})[name] or {})
+        if #shell_themes > 0 then
+            -- The shell rewrites its themes on each scheme change, and reloads the terminal
+            point(terminal, shell_themes)
         else
-            local themes = terminal.palettes[palette_name]
-            if themes then
-                require('modules.ui.color').on_scheme_change(function(scheme)
-                    point(terminal, terminal.theme:format(themes[scheme] or themes.dark))
-                end)
-            end
+            local themes = terminal.palettes[palette_name] or {}
+            require('modules.ui.color').on_scheme_change(function(scheme)
+                local theme = themes[scheme] or themes.dark
+                point(terminal, theme and existing(terminal.theme:format(theme)) or {})
+            end)
         end
     end
 end

@@ -90,7 +90,7 @@
 
 ---@class CustomShellVariantSpec
 ---@field startCmd string[]
----@field terminalThemes table<string, string>? the shell's theme file per terminal in ui.color.terminals
+---@field terminalThemes table<string, string|string[]>? the shell's theme files per terminal in ui.color.terminals
 
 ---@class SystemConfigSpec
 ---@field timezone string
@@ -405,11 +405,15 @@ M.ui = {
         end,
         -- Terminals whose theme follows the shell's (terminalThemes in its variantRegistry entry),
         -- or, when the shell has none, the palette's for the current scheme. The terminal's own
-        -- config imports `file`, which modules/ui/terminal.lua writes as `import` with a theme path.
+        -- config includes `file`, which modules/ui/terminal.lua writes as import(theme files), then
+        -- runs `reload` if the file changed. Without Hyprland the file doesn't exist and the
+        -- terminal skips it.
         terminals = {
             alacritty = {
                 file = "~/.config/alacritty/theme.toml",
-                import = '[general]\nimport = ["%s"]\n',
+                import = function(themes)
+                    return '[general]\nimport = ["' .. table.concat(themes, '", "') .. '"]\n'
+                end,
                 theme = "~/.local/share/alacritty/themes/%s.toml", -- nixpkgs alacritty-theme, via Home Manager
                 palettes = {
                     catppuccin = { dark = "catppuccin_mocha", light = "catppuccin_latte" },
