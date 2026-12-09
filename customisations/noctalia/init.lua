@@ -1,6 +1,7 @@
 local cfg = require('config')
 
 require('customisations.noctalia.rules')
+require('customisations.noctalia.binds-user')
 
 -- What Noctalia generates, loaded only for the areas it controls (ui.customShells.control in
 -- config.lua, flipped in runtime.lua): its hyprland template writes ~/.config/hypr/noctalia.lua
