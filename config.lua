@@ -90,6 +90,7 @@
 
 ---@class CustomShellVariantSpec
 ---@field startCmd string[]
+---@field terminalThemes table<string, string>? the shell's theme file per terminal in ui.color.terminals
 
 ---@class SystemConfigSpec
 ---@field timezone string
@@ -389,6 +390,9 @@ M.ui = {
             },
             dms = {
                 startCmd = { "dms", "run" },
+                terminalThemes = {
+                    alacritty = "~/.config/alacritty/dank-theme.toml",
+                },
             },
         },
     },
@@ -399,6 +403,25 @@ M.ui = {
         border_style = function(c)
             return { colors = { "rgba(00000000)", c, c, c, c, c, c, c }, angle = 90 }
         end,
+        -- Terminals whose theme follows the shell's (terminalThemes in its variantRegistry entry),
+        -- or, when the shell has none, the palette's for the current scheme. The terminal's own
+        -- config imports `file`, which modules/ui/terminal.lua writes as `import` with a theme path.
+        terminals = {
+            alacritty = {
+                file = "~/.config/alacritty/theme.toml",
+                import = '[general]\nimport = ["%s"]\n',
+                theme = "~/.local/share/alacritty/themes/%s.toml", -- nixpkgs alacritty-theme, via Home Manager
+                palettes = {
+                    catppuccin = { dark = "catppuccin_mocha", light = "catppuccin_latte" },
+                    nord       = { dark = "nord", light = "nord_light" },
+                    everforest = { dark = "everforest_dark", light = "everforest_light" },
+                    gruvbox    = { dark = "gruvbox_dark", light = "gruvbox_light" },
+                    solarized  = { dark = "solarized_dark", light = "solarized_light" },
+                    tokyonight = { dark = "tokyo_night", light = "tokyo_night_light" },
+                    one        = { dark = "one_dark", light = "one_light" },
+                },
+            },
+        },
     },
     font = {
         family = "SF Pro 11 @opcz=17",
