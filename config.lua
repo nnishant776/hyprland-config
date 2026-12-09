@@ -85,6 +85,7 @@
 
 ---@class CustomShellSpec
 ---@field variant string
+---@field control boolean|table<string, boolean>
 ---@field variantRegistry table<string, CustomShellVariantSpec>
 
 ---@class CustomShellVariantSpec
@@ -368,6 +369,14 @@ M.graphics = {
 
 M.ui = {
     customShells = {
+        -- What the shell controls instead of this config, through the files it generates
+        -- (~/.config/hypr/dms/ for DMS). `true` hands over everything. Set it in runtime.lua:
+        -- saving that file reloads Hyprland.
+        control = {
+            colors = false,      -- border colors; ui.color.border_style still applies on top
+            layout = false,      -- border size, resize on border, rounding, blur passes
+            windowrules = false, -- the shell's own window rules
+        },
         variantRegistry = {
             noctalia = {
                 startCmd = { "noctalia" },
@@ -557,6 +566,18 @@ M.ui = {
         },
     },
 }
+
+--- Whether the running shell controls `area` ("colors", "layout", "windowrules") instead of this
+--- config (see ui.customShells.control)
+---@param area string
+---@return boolean
+function M.shellControls(area)
+    local shells = M.ui.customShells
+    if not shells.variant or shells.variant == "" or shells.variant == "none" then
+        return false
+    end
+    return shells.control == true or (type(shells.control) == "table" and shells.control[area] == true)
+end
 
 function M.init()
     -- Load the plugins

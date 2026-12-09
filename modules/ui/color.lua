@@ -162,6 +162,15 @@ local cursor_swaps = {
     light = { { "light", "dark" }, { "day", "night" }, { "white", "black" } },
 }
 
+-- Border options ui.color.border_style applies to, whichever source set their colors
+local STYLED_KEYS = {
+    "general.col.active_border", "general.col.inactive_border",
+    "group.col.border_active", "group.col.border_inactive",
+    "group.col.border_locked_active", "group.col.border_locked_inactive",
+    "group.groupbar.col.active", "group.groupbar.col.inactive",
+    "group.groupbar.col.locked_active", "group.groupbar.col.locked_inactive",
+}
+
 -- Kept at module level so M.refresh() can re-apply with the settings from setup()
 local current_scheme = nil
 local auto_scheme = false
@@ -282,8 +291,11 @@ local function border_config(colors)
     }
 end
 
--- Border colors from the palette
+-- Border colors from the palette, unless the shell controls them (ui.customShells.control)
 local function apply_borders(palette_name, scheme_name, custom_config)
+    if require('config').shellControls("colors") then
+        return
+    end
     hl.config(border_config(resolve_colors(palette_name, scheme_name, custom_config)))
 end
 
@@ -299,6 +311,20 @@ end
 
 M.dconf_read = dconf_read
 M.dconf_write = dconf_write
+
+--- Re-applies the border colors in effect with ui.color.border_style: for colors a shell set,
+--- which arrive flat. Takes each option's last color stop, its solid color, so running it
+--- again changes nothing.
+function M.restyle()
+    for _, key in ipairs(STYLED_KEYS) do
+        local ok, value = pcall(hl.get_config, key)
+        local solid = ok and type(value) == "table" and value.colors and value.colors[#value.colors]
+        if type(solid) == "string" then
+            local alpha, rgb = solid:match("^0x(%x%x)(%x%x%x%x%x%x)$") -- 0xAARRGGBB
+            hl.config({ [key] = styled(alpha and ("rgba(" .. rgb .. alpha .. ")") or solid) })
+        end
+    end
+end
 
 --- Registers hook(scheme_name), called right away with the current scheme and again on every
 --- change. Config reloads start from a fresh Lua state, so hooks never pile up.
