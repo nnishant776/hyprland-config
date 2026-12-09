@@ -383,6 +383,10 @@ M.ui = {
     color = {
         scheme = "auto", -- "auto" (detects system dark/light theme dynamically) | "dark" | "light"
         palette = "one", -- "catppuccin" | "nord" | "everforest" | "gruvbox" | "solarized" | "tokyonight" | "custom"
+        -- The look of every border color, from the palette or the shell; nil for flat borders
+        border_style = function(c)
+            return { colors = { "rgba(00000000)", c, c, c, c, c, c, c }, angle = 90 }
+        end,
     },
     font = {
         family = "SF Pro 11 @opcz=17",

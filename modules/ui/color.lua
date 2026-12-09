@@ -1,20 +1,10 @@
 local M = {}
 
-local function make_top_fade_gradient(color_str)
-    return {
-        colors = {
-            "rgba(00000000)",
-            color_str, color_str, color_str,
-            color_str, color_str, color_str, color_str
-        },
-        angle = 90
-    }
-end
-
+-- Plain colors per palette and scheme; ui.color.border_style gives the borders their look
 local palettes = {
     catppuccin = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(b4befeee)"),
+            active_border   = "rgba(b4befeee)",
             inactive_border = "rgba(585b70aa)",
             group_border_active = "rgba(b4befeee)",
             group_border_inactive = "rgba(585b70aa)",
@@ -23,7 +13,7 @@ local palettes = {
             shadow = "rgba(00000066)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(7287fdee)"),
+            active_border   = "rgba(7287fdee)",
             inactive_border = "rgba(acb0beaa)",
             group_border_active = "rgba(7287fdee)",
             group_border_inactive = "rgba(acb0beaa)",
@@ -34,7 +24,7 @@ local palettes = {
     },
     nord = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(88c0d0ee)"),
+            active_border   = "rgba(88c0d0ee)",
             inactive_border = "rgba(4c566aaa)",
             group_border_active = "rgba(88c0d0ee)",
             group_border_inactive = "rgba(4c566aaa)",
@@ -43,7 +33,7 @@ local palettes = {
             shadow = "rgba(00000055)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(5e81acee)"),
+            active_border   = "rgba(5e81acee)",
             inactive_border = "rgba(d8dee9aa)",
             group_border_active = "rgba(5e81acee)",
             group_border_inactive = "rgba(d8dee9aa)",
@@ -54,7 +44,7 @@ local palettes = {
     },
     everforest = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(a7c080ee)"),
+            active_border   = "rgba(a7c080ee)",
             inactive_border = "rgba(4f585eaa)",
             group_border_active = "rgba(a7c080ee)",
             group_border_inactive = "rgba(4f585eaa)",
@@ -63,7 +53,7 @@ local palettes = {
             shadow = "rgba(00000055)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(8da101ee)"),
+            active_border   = "rgba(8da101ee)",
             inactive_border = "rgba(dfddc8aa)",
             group_border_active = "rgba(8da101ee)",
             group_border_inactive = "rgba(dfddc8aa)",
@@ -74,7 +64,7 @@ local palettes = {
     },
     gruvbox = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(fabd2fee)"),
+            active_border   = "rgba(fabd2fee)",
             inactive_border = "rgba(504945aa)",
             group_border_active = "rgba(fabd2fee)",
             group_border_inactive = "rgba(504945aa)",
@@ -83,7 +73,7 @@ local palettes = {
             shadow = "rgba(00000066)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(d79921ee)"),
+            active_border   = "rgba(d79921ee)",
             inactive_border = "rgba(d5c4a1aa)",
             group_border_active = "rgba(d79921ee)",
             group_border_inactive = "rgba(d5c4a1aa)",
@@ -94,7 +84,7 @@ local palettes = {
     },
     solarized = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(2aa198ee)"),
+            active_border   = "rgba(2aa198ee)",
             inactive_border = "rgba(073642aa)",
             group_border_active = "rgba(2aa198ee)",
             group_border_inactive = "rgba(073642aa)",
@@ -103,7 +93,7 @@ local palettes = {
             shadow = "rgba(00000077)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(2aa198ee)"),
+            active_border   = "rgba(2aa198ee)",
             inactive_border = "rgba(eee8d5aa)",
             group_border_active = "rgba(2aa198ee)",
             group_border_inactive = "rgba(eee8d5aa)",
@@ -114,7 +104,7 @@ local palettes = {
     },
     tokyonight = {
         dark = {
-            active_border   = make_top_fade_gradient("rgba(bb9af7ee)"),
+            active_border   = "rgba(bb9af7ee)",
             inactive_border = "rgba(3b4261aa)",
             group_border_active = "rgba(bb9af7ee)",
             group_border_inactive = "rgba(3b4261aa)",
@@ -123,7 +113,7 @@ local palettes = {
             shadow = "rgba(00000066)",
         },
         light = {
-            active_border   = make_top_fade_gradient("rgba(9854f1ee)"),
+            active_border   = "rgba(9854f1ee)",
             inactive_border = "rgba(e1e2e7aa)",
             group_border_active = "rgba(9854f1ee)",
             group_border_inactive = "rgba(e1e2e7aa)",
@@ -136,7 +126,7 @@ local palettes = {
     one = {
         dark = {
             -- One Dark: blue #61afef, purple #c678dd, inactive surface #3e4452
-            active_border   = make_top_fade_gradient("rgba(61afefee)"),
+            active_border   = "rgba(61afefee)",
             inactive_border = "rgba(3e4452aa)",
             group_border_active = "rgba(61afefee)",
             group_border_inactive = "rgba(3e4452aa)",
@@ -146,7 +136,7 @@ local palettes = {
         },
         light = {
             -- One Light: blue #4078f2, purple #a626a4, inactive surface #d3d3d3
-            active_border   = make_top_fade_gradient("rgba(4078f2ee)"),
+            active_border   = "rgba(4078f2ee)",
             inactive_border = "rgba(d3d3d3aa)",
             group_border_active = "rgba(4078f2ee)",
             group_border_inactive = "rgba(d3d3d3aa)",
@@ -243,6 +233,12 @@ local function update_cursor_theme(scheme_name)
     hl.exec_cmd("hyprctl setcursor " .. shell_quote(new_theme) .. " " .. (os.getenv("XCURSOR_SIZE") or "24"))
 end
 
+--- A border color with ui.color.border_style applied, or as is without one
+local function styled(c)
+    local style = require('config').ui.color.border_style
+    return style and style(c) or c
+end
+
 local function resolve_colors(palette_name, scheme_name, custom_config)
     local palette = palettes[palette_name]
     if palette_name == "custom" and custom_config then
@@ -258,23 +254,23 @@ local function border_config(colors)
     return {
         general = {
             col = {
-                active_border = colors.active_border,
-                inactive_border = colors.inactive_border,
+                active_border = styled(colors.active_border),
+                inactive_border = styled(colors.inactive_border),
             }
         },
         group = {
             col = {
-                border_active = colors.group_border_active,
-                border_inactive = colors.group_border_inactive,
-                border_locked_active = colors.group_border_active,
-                border_locked_inactive = colors.group_border_inactive,
+                border_active = styled(colors.group_border_active),
+                border_inactive = styled(colors.group_border_inactive),
+                border_locked_active = styled(colors.group_border_active),
+                border_locked_inactive = styled(colors.group_border_inactive),
             },
             groupbar = {
                 col = {
-                    active = colors.groupbar_active,
-                    inactive = colors.groupbar_inactive,
-                    locked_active = colors.groupbar_active,
-                    locked_inactive = colors.groupbar_inactive,
+                    active = styled(colors.groupbar_active),
+                    inactive = styled(colors.groupbar_inactive),
+                    locked_active = styled(colors.groupbar_active),
+                    locked_inactive = styled(colors.groupbar_inactive),
                 }
             }
         },
