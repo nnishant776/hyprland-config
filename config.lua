@@ -384,6 +384,10 @@ M.ui = {
         variantRegistry = {
             noctalia = {
                 startCmd = { "noctalia" },
+                terminalThemes = {
+                    alacritty = "~/.config/alacritty/themes/noctalia.toml",
+                    kitty = "~/.config/kitty/themes/noctalia.conf",
+                },
             },
             caelestia = {
                 startCmd = { "caelestia-shell" },
