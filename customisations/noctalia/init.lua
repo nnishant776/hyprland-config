@@ -1,5 +1,7 @@
 local cfg = require('config')
 
+require('customisations.noctalia.rules')
+
 -- What Noctalia generates, loaded only for the areas it controls (ui.customShells.control in
 -- config.lua, flipped in runtime.lua): its hyprland template writes ~/.config/hypr/noctalia.lua
 -- (module `noctalia`) on every palette change, and Hyprland watches every file it loads, so each
