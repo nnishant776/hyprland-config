@@ -384,7 +384,7 @@ M.ui = {
             noctalia = {
                 startCmd = { "noctalia" },
             },
-            caelestica = {
+            caelestia = {
                 startCmd = { "caelestia-shell" },
             },
             dms = {
