@@ -369,9 +369,12 @@ M.graphics = {
 
 M.ui = {
     customShells = {
+        -- The shell to run: the host flake's conf.desktop.environments.hyprland.shell, which the
+        -- Home Manager generated hyprland.lua passes as HYPR_SHELL. runtime.lua can override it.
+        variant = rawget(_G, "HYPR_SHELL") or "none",
         -- What the shell controls instead of this config, through the files it generates
-        -- (~/.config/hypr/dms/ for DMS). `true` hands over everything. Set it in runtime.lua:
-        -- saving that file reloads Hyprland.
+        -- (~/.config/hypr/dms/ for DMS). `true` hands over everything. Set it in runtime.lua
+        -- (untracked): saving that file reloads Hyprland.
         control = {
             colors = false,      -- border colors; ui.color.border_style still applies on top
             layout = false,      -- border size, resize on border, rounding, blur passes
