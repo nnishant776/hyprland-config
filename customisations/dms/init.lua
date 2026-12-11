@@ -1,5 +1,6 @@
 local cfg = require('config')
 
+require('customisations.dms.rules')
 require('customisations.dms.binds-user')
 
 -- What DMS generates in ~/.config/hypr/dms/, loaded only for the areas it controls

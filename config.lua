@@ -549,35 +549,27 @@ M.ui = {
     },
     animation = {
         enable = true,
+        -- Short and linear: motion stays visible without holding up fast window and workspace
+        -- switching. Leaves not listed inherit from their parent (windowsMove from windows,
+        -- fadeOut and the popup, layer and dim fades from fade, workspacesIn/Out from workspaces).
         rules = {
-            { leaf = "global",        enabled = true,  speed = 10,   bezier = "default"                                   },
-            { leaf = "border",        enabled = true,  speed = 5.39, bezier = "easeOutQuint"                              },
-            { leaf = "windows",       enabled = true,  speed = 4.79, spring = "easy"                                      },
-            { leaf = "windowsIn",     enabled = true,  speed = 4.1,  spring = "easy",         style = "popin 87%"         },
-            { leaf = "windowsOut",    enabled = true,  speed = 1.49, bezier = "linear",       style = "popin 87%"         },
-            { leaf = "fadeIn",        enabled = true,  speed = 1.73, bezier = "almostLinear"                              },
-            { leaf = "fadeOut",       enabled = true,  speed = 1.46, bezier = "almostLinear"                              },
-            { leaf = "fade",          enabled = true,  speed = 3.03, bezier = "quick"                                     },
-            { leaf = "layers",        enabled = true,  speed = 3.81, bezier = "easeOutQuint"                              },
-            { leaf = "layersIn",      enabled = true,  speed = 4,    bezier = "easeOutQuint", style = "fade"              },
-            { leaf = "layersOut",     enabled = true,  speed = 1.5,  bezier = "linear",       style = "fade"              },
-            { leaf = "fadeLayersIn",  enabled = true,  speed = 1.79, bezier = "almostLinear"                              },
-            { leaf = "fadeLayersOut", enabled = true,  speed = 1.39, bezier = "almostLinear"                              },
-            { leaf = "workspaces",    enabled = true,  speed = 1.5,  bezier = "quick",        style = "slidevert"         },
-            { leaf = "workspacesIn",  enabled = true,  speed = 1.21, bezier = "quick",        style = "slidevert"         },
-            { leaf = "workspacesOut", enabled = true,  speed = 1.94, bezier = "quick",        style = "slidevert"         },
-            { leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick"                                     },
+            { leaf = "global",     enabled = true,  speed = 2,   bezier = "linear"                         },
+            -- The active border switches instantly
+            { leaf = "border",     enabled = false                                                         },
+            -- Moving, resizing, and scrolling the tape on a window switch
+            { leaf = "windows",    enabled = true,  speed = 1.5, bezier = "linear"                         },
+            -- New windows fade in where they belong: with movement, the scrolling layout placing
+            -- them right after they map dragged them in from the top-left corner
+            { leaf = "windowsIn",  enabled = false                                                         },
+            { leaf = "windowsOut", enabled = true,  speed = 1,   bezier = "linear", style = "popin 90%"   },
+            { leaf = "fade",       enabled = true,  speed = 1,   bezier = "linear"                         },
+            { leaf = "fadeIn",     enabled = true,  speed = 1.5, bezier = "linear"                         },
+            { leaf = "layers",     enabled = true,  speed = 1.5, bezier = "linear", style = "fade"        },
+            { leaf = "workspaces", enabled = true,  speed = 1.5, bezier = "linear", style = "slidevert"   },
+            { leaf = "zoomFactor", enabled = true,  speed = 1.5, bezier = "linear"                         },
         },
         curves = {
-            -- Hyprland's old default (stiffness 71.2633, damping 15.8273644) run 3x as fast, its
-            -- pace before Hyprland 0.56 made springs follow real time. Running a spring s times as
-            -- fast takes stiffness * s^2 and damping * s.
-            easy           = { type = "spring", mass = 1, stiffness = 641.3697, damping = 47.4820932 },
-            easeOutQuint   = { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } },
-            easeInOutCubic = { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}    } },
-            linear         = { type = "bezier", points = { {0, 0},       {1, 1}       } },
-            almostLinear   = { type = "bezier", points = { {0.5, 0.5},   {0.75, 1}    } },
-            quick          = { type = "bezier", points = { {0.15, 0},    {0.1, 1}     } },
+            linear = { type = "bezier", points = { {0, 0}, {1, 1} } },
         },
     },
     layout = {
