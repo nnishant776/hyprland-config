@@ -130,6 +130,106 @@ M.autostart = {
 
 M.screens = {}
 
+-- Per window address: `below`, the window modes toggleFullscreen switched it out of, oldest first;
+-- `app`, whether the app is fullscreen on its own; `combo`, what a window-and-app toggle turned on
+local fullscreenStates = {}
+
+--- A dispatcher toggling the focused window's fullscreen in two layers. The window: `mode` 1
+--- maximizes it, 2 makes it fullscreen, and turning a mode off returns to the one it was switched
+--- from (maximized, from fullscreen on top of it); switching to a mode further down returns to it.
+--- The app: `app` makes it fullscreen within the window's bounds, kept across window modes. The app
+--- is told it's fullscreen when either is, else the window's mode. Toggling both turns off only what
+--- it turned on. Hyprland's own "toggle" sets one { internal, client } state, so each bind would
+--- replace the other's, and it leaves fullscreen altogether.
+---@param mode? integer
+---@param app boolean
+---@return function
+local function toggleFullscreen(mode, app)
+    return function()
+        local window = hl.get_active_window()
+        if not window then
+            return
+        end
+
+        local internal, client = window.fullscreen or 0, window.fullscreen_client or 0
+        local state = fullscreenStates[window.address] or { below = {}, app = false }
+        -- Resync with changes made elsewhere, such as an app leaving fullscreen by itself. A
+        -- fullscreen window hides whether the app is fullscreen on its own, so that's kept.
+        if internal == 0 then
+            state.below = {}
+        end
+        if internal ~= 2 then
+            state.app = client == 2
+        end
+        if state.combo and (internal == 0 or (internal == 1 and not state.app)) then
+            state.combo = nil
+        end
+
+        if (not mode or internal == mode) and (not app or state.app) then
+            local combo = mode and app and state.combo
+            if mode and (not combo or combo.mode) then
+                internal = table.remove(state.below) or 0
+            end
+            if app and (not combo or combo.app) then
+                state.app = false
+            end
+            state.combo = nil
+        else
+            local turnedOn = {}
+            if mode and internal ~= mode then
+                local below
+                for i, m in ipairs(state.below) do
+                    if m == mode then
+                        below = i
+                        break
+                    end
+                end
+                if below then
+                    for i = #state.below, below, -1 do
+                        state.below[i] = nil
+                    end
+                elseif internal ~= 0 then
+                    table.insert(state.below, internal)
+                end
+                internal = mode
+                turnedOn.mode = true
+            end
+            if app and not state.app then
+                state.app = true
+                turnedOn.app = true
+            end
+            if mode and app then
+                state.combo = turnedOn
+            end
+        end
+
+        client = (state.app or internal == 2) and 2 or internal
+        fullscreenStates[window.address] = state
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = internal, client = client, action = "set" }))
+    end
+end
+
+--- A dispatcher that moves focus to the window in `direction`, also out of a window the scrolling
+--- layout has maximized, scrolling to the next one. Hyprland keeps focus on a maximized or fullscreen
+--- window unless binds.movefocus_cycles_fullscreen, which would also free it from fullscreen ones,
+--- so it's on only for this move.
+---@param direction string
+---@return function
+local function focusDirection(direction)
+    return function()
+        local window = hl.get_active_window()
+        local layoutMaximized = window and window.fullscreen == 1 and window.fullscreen_handler ~= "default"
+        local cycles = hl.get_config("binds.movefocus_cycles_fullscreen")
+        if layoutMaximized then
+            hl.config({ binds = { movefocus_cycles_fullscreen = true } })
+        end
+        hl.dispatch(hl.dsp.focus({ direction = direction }))
+        if layoutMaximized then
+            hl.config({ binds = { movefocus_cycles_fullscreen = cycles } })
+        end
+    end
+end
+
 M.keybinds = {
     -- Application Launch
     { key = M.MainMod .. " + Return",         dispatcher = hl.dsp.exec_cmd(M.programs.Terminal),                                            options = {} },
@@ -141,14 +241,14 @@ M.keybinds = {
 
     -- Window Control
     { key = M.MainMod .. " + CTRL + Q",       dispatcher = hl.dsp.window.kill(),                                                            options = {} },
-    { key = M.MainMod .. " + ALT + F",        dispatcher = hl.dsp.window.fullscreen_state({ internal = 0, client = 2, action = "toggle" }), options = {} },
-    { key = M.MainMod .. " + CTRL + F",       dispatcher = hl.dsp.window.fullscreen_state({ internal = 1, client = 1, action = "toggle" }), options = {} },
-    { key = M.MainMod .. " + CTRL + ALT + F", dispatcher = hl.dsp.window.fullscreen_state({ internal = 1, client = 2, action = "toggle" }), options = {} },
-    { key = M.MainMod .. " + CTRL + F11",     dispatcher = hl.dsp.window.fullscreen_state({ internal = 2, client = 2, action = "toggle" }), options = {} },
-    { key = M.MainMod .. " + H",              dispatcher = hl.dsp.focus({ direction = "left" }),                                            options = {} },
-    { key = M.MainMod .. " + J",              dispatcher = hl.dsp.focus({ direction = "down" }),                                            options = {} },
-    { key = M.MainMod .. " + K",              dispatcher = hl.dsp.focus({ direction = "up" }),                                              options = {} },
-    { key = M.MainMod .. " + L",              dispatcher = hl.dsp.focus({ direction = "right" }),                                           options = {} },
+    { key = M.MainMod .. " + ALT + F",        dispatcher = toggleFullscreen(nil, true),                                                     options = {} },
+    { key = M.MainMod .. " + CTRL + F",       dispatcher = toggleFullscreen(1, false),                                                      options = {} },
+    { key = M.MainMod .. " + CTRL + ALT + F", dispatcher = toggleFullscreen(1, true),                                                       options = {} },
+    { key = M.MainMod .. " + CTRL + F11",     dispatcher = toggleFullscreen(2, false),                                                      options = {} },
+    { key = M.MainMod .. " + H",              dispatcher = focusDirection("left"),                                                          options = {} },
+    { key = M.MainMod .. " + J",              dispatcher = focusDirection("down"),                                                          options = {} },
+    { key = M.MainMod .. " + K",              dispatcher = focusDirection("up"),                                                            options = {} },
+    { key = M.MainMod .. " + L",              dispatcher = focusDirection("right"),                                                         options = {} },
     { key = M.MainMod .. " + CTRL + V",       dispatcher = hl.dsp.window.float({ action = "toggle" }),                                      options = {} },
     { key = M.MainMod .. " + Left",           dispatcher = hl.dsp.window.move({ direction = "left" }),                                      options = {} },
     { key = M.MainMod .. " + Down",           dispatcher = hl.dsp.window.move({ direction = "down" }),                                      options = {} },
@@ -275,13 +375,7 @@ M.input = {
             {
                 fingers = 3,
                 direction = "up",
-                action = function()
-                    hl.dispatch(hl.dsp.window.fullscreen_state({
-                        internal = 2,
-                        client = 2,
-                        action = "toggle",
-                    }))
-                end
+                action = toggleFullscreen(2, false),
             },
             {
                 fingers = 3,
@@ -292,7 +386,7 @@ M.input = {
                     if config.input.pointingDevice.touchpad.natural_scroll then
                         direction = "right"
                     end
-                    hl.dispatch(hl.dsp.focus({ direction = direction }))
+                    focusDirection(direction)()
                 end
             },
             {
@@ -304,7 +398,7 @@ M.input = {
                     if config.input.pointingDevice.touchpad.natural_scroll then
                         direction = "left"
                     end
-                    hl.dispatch(hl.dsp.focus({ direction = direction }))
+                    focusDirection(direction)()
                 end
             },
             {
