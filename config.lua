@@ -12,7 +12,7 @@
 ---@field kb_layout string
 
 ---@class MouseConfigSpec
----@field accel_profile string
+---@field accel_profile? string
 
 ---@class TouchpadConfigSpec
 ---@field natural_scroll boolean
@@ -52,7 +52,7 @@
 ---@field points? number[][]
 ---@field mass? number
 ---@field stiffness? number
----@field dampening? number
+---@field damping? number
 
 ---@class AnimationConfigSpec
 ---@field enable boolean
@@ -264,7 +264,7 @@ M.input = {
     },
     pointingDevice = {
         mouse = {
-            accel_profile = "",
+            -- accel_profile: "adaptive" | "flat" | "custom ..."; unset for libinput's device default
             sensitivity = 0
         },
         touchpad = {
@@ -475,7 +475,10 @@ M.ui = {
             { leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "quick"                                     },
         },
         curves = {
-            easy           = { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 },
+            -- Hyprland's old default (stiffness 71.2633, damping 15.8273644) run 3x as fast, its
+            -- pace before Hyprland 0.56 made springs follow real time. Running a spring s times as
+            -- fast takes stiffness * s^2 and damping * s.
+            easy           = { type = "spring", mass = 1, stiffness = 641.3697, damping = 47.4820932 },
             easeOutQuint   = { type = "bezier", points = { {0.23, 1},    {0.32, 1}    } },
             easeInOutCubic = { type = "bezier", points = { {0.65, 0.05}, {0.36, 1}    } },
             linear         = { type = "bezier", points = { {0, 0},       {1, 1}       } },
@@ -587,7 +590,7 @@ M.ui = {
     },
     decoration = {
         rounding       = 0,
-        rounding_power = 0,
+        rounding_power = 2,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
